@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#060508">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.github.com https://raw.githubusercontent.com https://www.okx.com https://api.bitget.com 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.github.com https://raw.githubusercontent.com https://www.okx.com https://api.bitget.com https://risk-assistant.jinhj423-42b.workers.dev 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>매매일지</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-32.png" sizes="32x32">
@@ -442,6 +442,16 @@ label.btn{cursor:pointer}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
   .sheet{padding:18px 16px 20px;max-height:92vh}
 }
+/* 리스크 비서 패널 (디자인은 나중에 다듬기: 기존 패널 규칙만 씀) */
+.ra .ph .btn{margin-left:auto}
+.ra-items{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.ra-items li{font-size:13px;line-height:1.6;padding:10px 12px;border-radius:8px;background:var(--cell);border-left:3px solid var(--line-2)}
+.ra-items li.red{border-left-color:var(--red)} .ra-items li.orange{border-left-color:#f5a524} .ra-items li.green{border-left-color:var(--ok)}
+.ra-rep{white-space:pre-wrap;font-size:13px;line-height:1.65;color:var(--text-2);margin:0 0 12px;font-family:var(--body)}
+.ra-plan{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.ra-plan button{font:inherit;font-size:13px;background:var(--raise);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer}
+.ra-plan button[aria-pressed="true"]{border-color:var(--ditto);color:var(--ditto)}
+.ra .when{font-size:12px;color:var(--text-3);margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -597,7 +607,7 @@ var TJSeal=(()=>{var M1=Object.create;var kf=Object.defineProperty;var T1=Object
 const DEFAULT_REASONS = ["지표","스캐너","작도","기타"];
 const DEFAULT_TAGS = ["손절 미준수","근거 없는 진입","추격 진입","조기 익절","원칙 밖 추가매수","과한 레버리지·비중","보복 매매","혼조 구간 진입"];
 const CLOSE_TYPE = {"1":"부분청산","2":"전체청산","3":"강제청산","4":"부분 강제청산","5":"ADL","6":"ADL"};
-const APP_VERSION = "3.31";
+const APP_VERSION = "3.32";
 const EXCHANGES = {
   okx: { name:"OKX", url:"https://www.okx.com/account/my-api",
     fields:[["API Key","OKX_API_KEY"],["Secret Key","OKX_SECRET_KEY"],["Passphrase","OKX_PASSPHRASE"]],
@@ -636,6 +646,10 @@ const VIEW = (()=>{
   return m ? {owner:m[1], repo:m[2], branch:"main", from: (f && /^\d{4}-\d{2}-\d{2}$/.test(f)) ? f : null} : null;
 })();
 const isLive = () => !!(cfg.owner && cfg.repo && cfg.token);
+// 리스크 비서 연결: 텔레그램 /link 로 받은 링크(#ra=열쇠@주소)를 열면 이 브라우저에 저장하고 주소창에서 지움
+(()=>{ const m = location.hash.match(/^#ra=([0-9a-f]{32})@([\w.-]+)$/); if(!m) return;
+  cfg.ra = {k:m[1], host:m[2]}; saveCfg(cfg); try{ history.replaceState(null, "", location.pathname + location.search); }catch{} })();
+const raOn = () => !VIEW && cfg.ra && cfg.ra.k;
 
 const S = { rebates:[], reason:"all", trades:[], allTrades:[], connected:new Set(), secretsOk:false, exMsg:{}, equity:{days:{}}, notes:{}, status:{}, live:false,
   period:"today", from:"", to:"", dir:"all", ex:"all", sym:"all", tab:"dash",
@@ -1134,7 +1148,53 @@ function render(){
     $("#view").innerHTML = `<div class="onb"><h2>거래소를 연결하세요</h2><p>쓰는 거래소의 읽기 전용 API 키를 한 번 등록하면, 매매 기록이 2시간마다 자동으로 쌓여요. 키는 내 저장소의 암호화된 공간에만 들어가요.</p><button class="btn ditto" id="goEx">거래소 연결</button></div>`;
     $("#goEx").onclick = ()=>openSettings("ex"); return;
   }
-  if(S.tab==="dash"){ renderDash(); bindPos(); if(!marksT) refreshMarks(); } else if(S.tab==="cal") renderCal(); else renderList();
+  if(S.tab==="dash"){ renderDash(); bindPos(); if(!marksT) refreshMarks(); mountRa(); } else if(S.tab==="cal") renderCal(); else renderList();
+}
+/* 리스크 비서 패널: Cloudflare Worker(risk-assistant)가 OKX에서 바로 읽어 판단한 결과. 대시보드 맨 위, 내 브라우저(열쇠 있음)에서만 */
+const RA = { data:null, ts:0, err:"", busy:false, plan:null, planKey:"", timer:null };
+const raUrl = (path, q="") => `https://${cfg.ra.host}${path}?k=${cfg.ra.k}${q}`;
+const RA_LV = {red:"지금 행동", orange:"주의", green:"기회", info:"참고"};
+function raPanel(){
+  const d = RA.data;
+  const items = d && d.items.length ? `<ul class="ra-items">${d.items.map(i=>`<li class="${esc(i.level)}"><b>${RA_LV[i.level]||""}</b> · ${esc(i.text)}</li>`).join("")}</ul>` : "";
+  const body = RA.err ? `<p class="mid" role="alert">${esc(RA.err)}</p>`
+    : !d ? `<p class="mid">불러오는 중</p>`
+    : (items || `<p class="mid">경고 없음.</p>`) + (d.positions.length ? `<div class="ra-rep">${esc(d.report)}</div>` : `<p class="mid">열린 포지션 없음 · 계좌 ${fmtN(d.equity,0)} USDT</p>`);
+  const plans = [["BTC","long"],["BTC","short"],["ETH","long"],["ETH","short"]].map(([c,dr])=>`<button data-ra-plan="${c}:${dr}" aria-pressed="${RA.planKey===c+":"+dr}">${c} ${dr==="long"?"롱":"숏"} 계획</button>`).join("");
+  const plan = RA.plan ? `<div class="ra-rep">${esc(RA.plan.inst.split("-")[0]+" "+RA.plan.text)}\n지금 최대 진입: 명목 ${fmtN(RA.plan.size.notional,0)} USDT = 증거금 ${fmtN(RA.plan.size.margin,0)} (${(RA.plan.size.marginPct*100).toFixed(1)}%), -10% 손절이 1h ATR 3배 밖</div>` : "";
+  return `<section class="panel ra" id="raPanel"><div class="ph"><h3>리스크 비서</h3><span class="phs">${RA.ts?fmtTime(RA.ts)+" 기준, OKX에서 바로":""}</span><button class="btn" id="raRefresh" ${RA.busy?"disabled":""}>새로고침</button></div>
+    ${body}<div class="ra-plan">${plans}</div>${plan}
+    <p class="when">손절·청산 경고는 텔레그램으로도 1분마다 와요. <button class="textbtn" id="raOff">이 기기에서 연결 해제</button></p></section>`;
+}
+function bindRa(){
+  const el = $("#raPanel"); if(!el) return;
+  $("#raRefresh").onclick = ()=>refreshRa(true);
+  $("#raOff").onclick = ()=>{ cfg = {...cfg, ra:null}; saveCfg(cfg); el.outerHTML = ""; };
+  $$("[data-ra-plan]", el).forEach(b=>b.onclick=async ()=>{
+    const [c,dr] = b.dataset.raPlan.split(":");
+    if(RA.planKey===b.dataset.raPlan){ RA.planKey=""; RA.plan=null; return paintRa(); }
+    RA.planKey=b.dataset.raPlan; RA.plan=null; paintRa();
+    try{ const r = await fetch(raUrl("/api/plan", `&inst=${c}&dir=${dr}`), {cache:"no-store"}); const j = await r.json(); if(!r.ok) throw new Error(j.error||("HTTP "+r.status)); RA.plan=j; }
+    catch(e){ RA.err = "계획을 못 불러왔어요: "+e.message; }
+    paintRa();
+  });
+}
+function paintRa(){ const el=$("#raPanel"); if(el && S.tab==="dash"){ el.outerHTML = raPanel(); bindRa(); } }
+function mountRa(){
+  if(!raOn()) return;
+  $("#view").insertAdjacentHTML("afterbegin", raPanel()); bindRa();
+  if(Date.now()-RA.ts > 30000) refreshRa();
+  if(!RA.timer) RA.timer = setInterval(()=>{ if(S.tab==="dash" && !document.hidden) refreshRa(); }, 60000);
+}
+async function refreshRa(force){
+  if(RA.busy || !raOn()) return; RA.busy=true; if(force) paintRa();
+  try{
+    const ac=new AbortController(), to=setTimeout(()=>ac.abort(),15000);
+    const r = await fetch(raUrl("/api/state"), {cache:"no-store", signal:ac.signal}); clearTimeout(to);
+    const j = await r.json(); if(!r.ok) throw new Error(j.error||("HTTP "+r.status));
+    RA.data=j; RA.ts=j.ts; RA.err="";
+  }catch(e){ RA.err = e.name==="AbortError" ? "비서 응답이 늦어요. 잠시 뒤 새로고침하세요." : "비서를 못 불러왔어요: "+e.message; }
+  RA.busy=false; paintRa();
 }
 function dbar(v, max){
   if(!max) return "";
