@@ -92,7 +92,7 @@
  },
  "__settings": {
   "view": {
-   "period": "custom",
+   "period": "today",
    "from": "2026-12-13",
    "to": ""
   }
