@@ -1,47 +1,26 @@
 {
  "okx": [
   {
-   "id": "3672867197426786304_1797159699854",
+   "id": "3672867197426786304_1797179248726",
    "instId": "BTC-USDT-SWAP",
    "base": "BTC",
    "direction": "long",
    "lever": 30.0,
    "mgnMode": "cross",
-   "cTime": 1797159699854,
-   "qty": 0.0619,
-   "contracts": 6.19,
-   "avgPx": 47740.2,
-   "markPx": 47733.6,
-   "liqPx": 37131.09318629641,
-   "upl": -0.4085,
-   "uplRatio": -0.0041474480626391,
-   "margin": 98.490328,
-   "notional": 2953.0,
+   "cTime": 1797179248726,
+   "qty": 0.0618,
+   "contracts": 6.18,
+   "avgPx": 47750.1,
+   "markPx": 47726.2,
+   "liqPx": 35421.03524297853,
+   "upl": -1.477,
+   "uplRatio": -0.0150156753598418,
+   "margin": 98.315972,
+   "notional": 2947.47,
    "ccy": "USDT",
    "fundingFee": 0.0,
-   "fee": -1.477559
-  },
-  {
-   "id": "4046837925077241856_1797158837319",
-   "instId": "ETH-USDT-SWAP",
-   "base": "ETH",
-   "direction": "long",
-   "lever": 17.0,
-   "mgnMode": "isolated",
-   "cTime": 1797158837319,
-   "qty": 1.143,
-   "contracts": 11.43,
-   "avgPx": 1473.78,
-   "markPx": 1473.8,
-   "liqPx": 1393.367166070848,
-   "upl": 0.0229,
-   "uplRatio": 0.0002306992902599,
-   "margin": 99.09003176470588,
-   "notional": 1683.58,
-   "ccy": "USDT",
-   "fundingFee": 0.0,
-   "fee": -0.842265
+   "fee": -1.475478
   }
  ],
- "ts": 1797168529743
+ "ts": 1797179291379
 }
