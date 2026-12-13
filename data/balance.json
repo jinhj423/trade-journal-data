@@ -1,12 +1,12 @@
 {
  "okx": {
-  "equity": 0.0,
-  "avail": null,
-  "margin": null,
-  "upl": 0,
-  "total": 6.04,
-  "funding": 6.04,
+  "equity": 765.36,
+  "avail": 568.2,
+  "margin": 98.49,
+  "upl": -0.34,
+  "total": 772.79,
+  "funding": 6.99,
   "earn": 0.0
  },
- "ts": 1795253996688
+ "ts": 1797168529322
 }
