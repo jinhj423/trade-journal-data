@@ -1160,7 +1160,7 @@ function raPanel(){
   const body = RA.err ? `<p class="mid" role="alert">${esc(RA.err)}</p>`
     : !d ? `<p class="mid">불러오는 중</p>`
     : (items || `<p class="mid">경고 없음.</p>`) + (d.positions.length ? `<div class="ra-rep">${esc(d.report)}</div>` : `<p class="mid">열린 포지션 없음 · 계좌 ${fmtN(d.equity,0)} USDT</p>`);
-  const plans = [["BTC","long"],["BTC","short"],["ETH","long"],["ETH","short"]].map(([c,dr])=>`<button data-ra-plan="${c}:${dr}" aria-pressed="${RA.planKey===c+":"+dr}">${c} ${dr==="long"?"롱":"숏"} 계획</button>`).join("");
+  const plans = [["BTC","long"],["BTC","short"],["ETH","long"],["ETH","short"],["SOXL","long"],["SOXL","short"]].map(([c,dr])=>`<button data-ra-plan="${c}:${dr}" aria-pressed="${RA.planKey===c+":"+dr}">${c} ${dr==="long"?"롱":"숏"} 계획</button>`).join("");
   const plan = RA.plan ? `<div class="ra-rep">${esc(RA.plan.inst.split("-")[0]+" "+RA.plan.text)}\n지금 최대 진입: 명목 ${fmtN(RA.plan.size.notional,0)} USDT = 증거금 ${fmtN(RA.plan.size.margin,0)} (${(RA.plan.size.marginPct*100).toFixed(1)}%), -10% 손절이 1h ATR 3배 밖</div>` : "";
   return `<section class="panel ra" id="raPanel"><div class="ph"><h3>리스크 비서</h3><span class="phs">${RA.ts?fmtTime(RA.ts)+" 기준, OKX에서 바로":""}</span><button class="btn" id="raRefresh" ${RA.busy?"disabled":""}>새로고침</button></div>
     ${body}<div class="ra-plan">${plans}</div>${plan}
