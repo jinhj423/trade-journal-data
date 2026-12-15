@@ -1,26 +1,47 @@
 {
  "okx": [
   {
-   "id": "3672867197426786304_1797179248726",
+   "id": "3672867197426786304_1797288165140",
    "instId": "BTC-USDT-SWAP",
    "base": "BTC",
    "direction": "long",
    "lever": 30.0,
    "mgnMode": "cross",
-   "cTime": 1797179248726,
-   "qty": 0.0618,
-   "contracts": 6.18,
-   "avgPx": 47750.1,
-   "markPx": 47726.2,
-   "liqPx": 35421.03524297853,
-   "upl": -1.477,
-   "uplRatio": -0.0150156753598418,
-   "margin": 98.315972,
-   "notional": 2947.47,
+   "cTime": 1797288165140,
+   "qty": 0.0648,
+   "contracts": 6.48,
+   "avgPx": 45600.0,
+   "markPx": 45339.7,
+   "liqPx": 35946.981996651324,
+   "upl": -16.8674,
+   "uplRatio": -0.1712500000000028,
+   "margin": 97.933752,
+   "notional": 2935.43,
    "ccy": "USDT",
-   "fundingFee": 0.0,
-   "fee": -1.475478
+   "fundingFee": -0.032126,
+   "fee": -0.590976
+  },
+  {
+   "id": "4183505082354954241_1797257169260",
+   "instId": "SOXL-USDT-SWAP",
+   "base": "SOXL",
+   "direction": "short",
+   "lever": 10.0,
+   "mgnMode": "cross",
+   "cTime": 1797257169260,
+   "qty": 33.25,
+   "contracts": 33.25,
+   "avgPx": 34.30674586466166,
+   "markPx": 31.44,
+   "liqPx": 49.536160263037466,
+   "upl": 95.3193,
+   "uplRatio": 0.8356216226309598,
+   "margin": 104.53800000000001,
+   "notional": 1044.46,
+   "ccy": "USDT",
+   "fundingFee": 0.147278,
+   "fee": -0.423823
   }
  ],
- "ts": 1797179291379
+ "ts": 1797304828606
 }
